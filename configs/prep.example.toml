@@ -1,0 +1,85 @@
+# Fermi-LAT data preparation template for `fermi-tools prep`.
+# CLI: fermi-tools prep all -c configs/prep.toml
+
+[data]
+# Directory containing weekly Fermi-LAT Pass 8 photon files (FT1)
+weekly_dir = "/path/to/fermi_data/weekly"
+weekly_glob = "lat_photon_weekly_w*_p305_v001.fits"
+# Merged spacecraft (FT2) file
+spacecraft_file = "/path/to/fermi_data/lat_spacecraft_merged.fits"
+copy_spacecraft = false
+# Output root directory (writes under <output_dir>/prep/)
+output_dir = "./outputs"
+# Default catalog for targets defined via `catalog_source` ("4FGL-DR4", "FL16Y", "3FGL", or .fit path)
+default_catalog = "4FGL-DR4"
+
+[selection]
+# Global observation time window: "auto" (from weekly files), MET seconds, or ISO-8601 UTC
+tmin = "auto"
+tmax = "auto"
+# Global photon selection defaults (targets inherit these and may override energy/ROI/evclass/evtype)
+emin_mev = 100.0
+emax_mev = 1000000.0
+zmax_deg = 90.0
+evclass = 128
+evtype = 3
+gtmktime_filter = "(DATA_QUAL>0)&&(LAT_CONFIG==1)"
+# Keep roicut = false when building a shared all-sky livetime cube
+roicut = false
+# Square fermipy ROI width (deg); default extraction cone = (sqrt(2)/2) * roi_width_deg + margin
+roi_width_deg = 10.0
+extract_radius_margin_deg = 2.0
+# Optional global override for gtselect cone radius (deg):
+# extract_radius_deg = 15.0
+
+[ltcube]
+enabled = true
+# If set, verify and reuse this existing ltcube FITS file instead of running gtltcube
+reuse_file = ""
+verify_reuse_header = true
+# Whether to split gtltcube into time bins (false -> single full-window gtltcube)
+use_time_bins = true
+time_bin_days = 182.625
+# Optional explicit time bin edges (MET or ISO-8601 UTC); takes precedence over time_bin_days
+# time_bin_edges = ["2008-08-04T15:43:36Z", "2010-08-04T15:43:36Z"]
+merge_time_bins = true
+dcostheta = 0.025
+sky_binsz_deg = 1.0
+phibins = 0
+
+[runtime]
+n_workers = 4
+chatter = 2
+keep_gtselect_files = false
+
+# -----------------------------------------------------------------------------
+# Targets: specify exactly ONE coordinate source per target:
+#   1) Equatorial: ra_deg + dec_deg (requires `id`)
+#   2) Galactic:   glon_deg + glat_deg (requires `id`)
+#   3) Catalog:    catalog_source (optional `catalog`; `id` auto-derived if omitted)
+# Optional per-target overrides: roi_width_deg, extract_radius_deg, emin_mev, emax_mev, evclass, evtype
+# -----------------------------------------------------------------------------
+
+[[targets]]
+id = "Custom_ROI"
+ra_deg = 334.8363
+dec_deg = 32.4651
+notes = "Manual equatorial coordinates"
+
+[[targets]]
+id = "Galactic_Center"
+glon_deg = 0.0
+glat_deg = 0.0
+extract_radius_deg = 15.0
+notes = "Manual Galactic coordinates"
+
+[[targets]]
+catalog_source = "4FGL J2219.4+3229"
+notes = "Auto-resolved from default_catalog (4FGL-DR4)"
+
+[[targets]]
+id = "FL16Y_J1105.5-0626"
+catalog_source = "FL16Y J1105.5-0626"
+catalog = "FL16Y"
+emin_mev = 1000.0
+meta = { project_tag = "high_energy_check" }
