@@ -1,6 +1,8 @@
 # Fermi-LAT data preparation template for `fermi-tools prep`.
 # CLI: fermi-tools prep all -c configs/prep.toml
 
+schema_version = 1
+
 [data]
 # Directory containing weekly Fermi-LAT Pass 8 photon files (FT1)
 weekly_dir = "/path/to/fermi_data/weekly"

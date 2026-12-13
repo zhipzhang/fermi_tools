@@ -11,6 +11,7 @@ from trackyou import Manifest, ManifestError
 from ..time import SECONDS_PER_DAY, met_to_utc
 from .config import PrepConfig, apply_cli_overrides, load_config
 from .extract import extract_manifest_path_for, run_extract
+from .loader import load_prepared_target
 from .ltcube import (
     ltcube_manifest_path_for,
     plan_time_bins,
@@ -305,6 +306,60 @@ def _cmd_all(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_inspect(args: argparse.Namespace) -> int:
+    target = load_prepared_target(
+        args.output_dir,
+        args.target,
+        require_ltcube=not args.no_ltcube,
+        data_dirs=args.data_dirs or (),
+        scfile=args.scfile,
+        ltcube=args.ltcube,
+        verify_size=not args.skip_size_check,
+    )
+    sel = target.selection
+    size_tag = "size OK" if not args.skip_size_check else "size unchecked"
+    contract_origin = (
+        str(target.target_contract_path)
+        if target.target_contract_path is not None
+        else f"{target.extract_manifest_path} (legacy manifest fallback)"
+    )
+
+    print(
+        f"Target:     {target.target_id} "
+        f"(ra={sel.ra_deg:.4f}, dec={sel.dec_deg:.4f}, n_events={target.n_events})"
+    )
+    print(f"Contract:   {contract_origin}")
+    print(
+        f"evfile:     {target.evfile}  [{target.resolution_sources.get('evfile', '?')}]  "
+        f"{size_tag} ({target.evfile.stat().st_size} B)"
+    )
+    print(
+        f"scfile:     {target.scfile}  [{target.resolution_sources.get('spacecraft', '?')}]  "
+        f"{size_tag} ({target.scfile.stat().st_size} B)"
+    )
+    if target.ltcube is not None:
+        print(
+            f"ltcube:     {target.ltcube}  [{target.resolution_sources.get('ltcube', '?')}]  "
+            f"{size_tag} ({target.ltcube.stat().st_size} B, mode={target.ltcube_mode})"
+        )
+    else:
+        print("ltcube:     <none>")
+    if target.ltcube_time_bins:
+        print(f"time_bins:  {len(target.ltcube_time_bins)} bin(s)")
+    print(
+        f"Selection:  E=[{sel.emin_mev:.1f}, {sel.emax_mev:.1f}] MeV, "
+        f"zmax={sel.zmax_deg:g} deg, evclass={sel.evclass}, evtype={sel.evtype}, "
+        f"roicut={sel.roicut}, roi={sel.roi_width_deg:g} deg (r={sel.extract_radius_deg:.2f} deg)"
+    )
+    print(
+        f"Time:       MET [{sel.tmin_met:.1f}, {sel.tmax_met:.1f}] "
+        f"({sel.tmin_utc} .. {sel.tmax_utc})"
+    )
+    print(f"Filter:     {sel.gtmktime_filter}")
+    print("Checks:     deliverable contract OK")
+    return 0
+
+
 def register_prep_subcommands(prep_parser: argparse.ArgumentParser) -> None:
     """Register ``fermi-tools prep`` subcommands (check, stage, extract, ltcube, all)."""
     common = argparse.ArgumentParser(add_help=False)
@@ -413,3 +468,49 @@ def register_prep_subcommands(prep_parser: argparse.ArgumentParser) -> None:
     )
     all_p.add_argument("--gti-target", default=None, metavar="ID")
     all_p.set_defaults(handler=lambda a: _cmd_all(_flatten_targets(a)))
+
+    insp_p = sub.add_parser(
+        "inspect",
+        help="Validate and display Stage 1 deliverables (works locally without prep.toml).",
+    )
+    insp_p.add_argument(
+        "--output-dir",
+        type=Path,
+        required=True,
+        help="Prepared output root directory containing prep/.",
+    )
+    insp_p.add_argument("--target", required=True, metavar="ID", help="Target ID to inspect.")
+    insp_p.add_argument(
+        "--data-dir",
+        dest="data_dirs",
+        action="append",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help="Explicit directory to search for external FT2/ltcube files (repeatable).",
+    )
+    insp_p.add_argument(
+        "--scfile",
+        type=Path,
+        default=None,
+        help="Explicit spacecraft FT2 file override (still size-checked by default).",
+    )
+    insp_p.add_argument(
+        "--ltcube",
+        type=Path,
+        default=None,
+        help="Explicit livetime cube file override (still size-checked by default).",
+    )
+    insp_p.add_argument(
+        "--no-ltcube",
+        action="store_true",
+        default=False,
+        help="Do not require a livetime cube when inspecting deliverables.",
+    )
+    insp_p.add_argument(
+        "--skip-size-check",
+        action="store_true",
+        default=False,
+        help="Skip size_bytes verification against recorded deliverable contract.",
+    )
+    insp_p.set_defaults(handler=_cmd_inspect)

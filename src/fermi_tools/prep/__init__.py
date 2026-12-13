@@ -18,8 +18,20 @@ from .config import (
     apply_cli_overrides,
     load_config,
 )
+from .contracts import (
+    CONTRACT_SCHEMA_VERSION,
+    ltcube_contract_path_for,
+    read_ltcube_contract,
+    read_target_contract,
+    target_contract_path_for,
+)
 from .extract import extract_manifest_path_for, extract_target, run_extract, target_dir_for
-from .loader import PreparedTarget, load_prepared_target
+from .loader import (
+    DATA_DIRS_ENV_VAR,
+    PreparedSelection,
+    PreparedTarget,
+    load_prepared_target,
+)
 from .ltcube import (
     TimeBin,
     inspect_ltcube_header,
@@ -94,10 +106,13 @@ def run_prep(
 
 
 __all__ = [
+    "CONTRACT_SCHEMA_VERSION",
+    "DATA_DIRS_ENV_VAR",
     "DataConfig",
     "LtcubeConfig",
     "PrepConfig",
     "PrepResult",
+    "PreparedSelection",
     "PreparedTarget",
     "ResolvedTarget",
     "RuntimeConfig",
@@ -112,10 +127,13 @@ __all__ = [
     "inspect_ltcube_header",
     "load_config",
     "load_prepared_target",
+    "ltcube_contract_path_for",
     "ltcube_dir_for",
     "ltcube_manifest_path_for",
     "plan_time_bins",
     "prep_dir_for",
+    "read_ltcube_contract",
+    "read_target_contract",
     "resolve_gti_evfile",
     "resolve_time_window",
     "run_extract",
@@ -124,6 +142,7 @@ __all__ = [
     "scan_weekly_files",
     "stage_inputs",
     "stage_manifest_path_for",
+    "target_contract_path_for",
     "target_dir_for",
     "verify_reused_ltcube",
 ]

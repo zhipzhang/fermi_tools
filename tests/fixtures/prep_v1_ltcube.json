@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "fermi_tools.prep.ltcube",
+  "produced_by": "0.1.0.dev0",
+  "mode": "reuse",
+  "files": {
+    "full_ltcube": {
+      "path": "/disk/gamma/cta/work/zhipz/DarkMatter_Dec_2026/outputs/init/ltcube/ltcube_full.fits",
+      "basename": "ltcube_full.fits",
+      "size_bytes": 20
+    },
+    "time_bins": {},
+    "spacecraft": {
+      "path": "/disk/gamma/cta/store/fermi_lat/data/spacecraft/lat_spacecraft_merged.fits",
+      "basename": "lat_spacecraft_merged.fits",
+      "size_bytes": 28
+    }
+  },
+  "selection": {
+    "tmin_met": 239557417.0,
+    "tmax_met": 818041852.0,
+    "zmax_deg": 90.0,
+    "gtmktime_filter": "(DATA_QUAL>0)&&(LAT_CONFIG==1)",
+    "roicut": false
+  },
+  "grid": null
+}

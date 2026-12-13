@@ -631,7 +631,7 @@ class TestPrepPipeline(unittest.TestCase):
             with mock.patch("fermi_tools.gt.run_gt", side_effect=_make_fake_run_gt(calls)):
                 run_prep(cfg)
             ext_lt.write_bytes(b"MUTATED_EXTERNAL_LTCUBE")
-            with self.assertRaisesRegex(RuntimeError, "Reused ltcube file no longer matches"):
+            with self.assertRaisesRegex(RuntimeError, "size mismatch"):
                 load_prepared_target(cfg.output_dir, "T1")
 
         # 4) copy_spacecraft=True when spacecraft_file is already in <output_dir>/prep/

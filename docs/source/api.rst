@@ -28,6 +28,9 @@ Stage 1: Data Preparation (``fermi_tools.prep``)
 .. automodule:: fermi_tools.prep.ltcube
    :members:
 
+.. automodule:: fermi_tools.prep.contracts
+   :members:
+
 .. automodule:: fermi_tools.prep.loader
    :members:
 

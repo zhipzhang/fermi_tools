@@ -9,6 +9,7 @@ fermi-tools Documentation
 
    getting_started
    prep
+   public_api
    catalog
 
 .. toctree::

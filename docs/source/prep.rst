@@ -46,18 +46,24 @@ CLI Usage
    fermi-tools prep all     -c configs/prep.toml -j 4 --dry-run
    fermi-tools prep all     -c configs/prep.toml -j 4
 
-Downstream Python Loader
-------------------------
+   # Verify deliverables locally after copying outputs from a cluster (no prep.toml needed):
+   fermi-tools prep inspect --output-dir ./data/outputs --target DA495 --data-dir ./data
 
-Downstream analysis code can load validated Stage 1 deliverables with cross-manifest compatibility and output-integrity checks via :func:`fermi_tools.prep.load_prepared_target`:
+Deliverable Contracts & Downstream Loader
+-----------------------------------------
+
+Each completed ``extract`` and ``ltcube`` layer atomically writes a minimal public contract file alongside its internal ``trackyou`` ``manifest.json``:
+
+- ``<output_dir>/prep/targets/<id>/target.json`` (``evfile``/``spacecraft`` descriptors with ``size_bytes`` + complete physical selection)
+- ``<output_dir>/prep/ltcube/ltcube.json`` (livetime cube descriptors with ``size_bytes`` + time/zenith/GTI selection)
+
+Downstream analysis code should load Stage 1 outputs exclusively through :func:`fermi_tools.prep.load_prepared_target` (see :doc:`public_api` for the full stability contract, JSON schemas, and cross-machine path resolution rules):
 
 .. code-block:: python
 
-   from fermi_tools.prep import load_config, run_prep, load_prepared_target
+   from fermi_tools.prep import load_prepared_target
 
-   cfg = load_config("configs/prep.toml")
-   run_prep(cfg)
-
-   target = load_prepared_target("./outputs", "4FGL_J2219.4+3229")
+   # On cluster or locally (resolves relocated FT2/ltcube from ./data and checks size_bytes):
+   target = load_prepared_target("./data/outputs", "DA495", data_dirs=["./data"])
    print(target.evfile, target.scfile, target.ltcube)
-   print(target.tmin_met, target.tmax_met, target.n_events)
+   print(target.selection.emin_mev, target.selection.zmax_deg, target.n_events)

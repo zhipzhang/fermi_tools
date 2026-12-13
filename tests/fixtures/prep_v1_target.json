@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "kind": "fermi_tools.prep.target",
+  "produced_by": "0.1.0.dev0",
+  "target_id": "DA495",
+  "coord_source": "equatorial",
+  "catalog_source": null,
+  "n_events": 11796823,
+  "files": {
+    "evfile": {
+      "path": "DA495_ev_gti.fits",
+      "basename": "DA495_ev_gti.fits",
+      "size_bytes": 24
+    },
+    "spacecraft": {
+      "path": "/disk/gamma/cta/store/fermi_lat/data/spacecraft/lat_spacecraft_merged.fits",
+      "basename": "lat_spacecraft_merged.fits",
+      "size_bytes": 28
+    }
+  },
+  "selection": {
+    "ra_deg": 298.0708,
+    "dec_deg": 29.4314,
+    "tmin_met": 239557417.0,
+    "tmax_met": 818041852.0,
+    "tmin_utc": "2008-08-04T15:43:36Z",
+    "tmax_utc": "2026-12-04T00:30:47Z",
+    "emin_mev": 100.0,
+    "emax_mev": 1000000.0,
+    "zmax_deg": 90.0,
+    "evclass": 128,
+    "evtype": 3,
+    "gtmktime_filter": "(DATA_QUAL>0)&&(LAT_CONFIG==1)",
+    "roicut": false,
+    "roi_width_deg": 15.0,
+    "extract_radius_deg": 12.606601717798213
+  }
+}

@@ -25,7 +25,7 @@ from gammapy.modeling.models import (
 
 from fermi_tools import cli
 from fermi_tools.catalog import FermiCatalog, load_catalog
-from fermi_tools.prep import PreparedTarget, ResolvedTarget, load_config
+from fermi_tools.prep import PreparedSelection, PreparedTarget, ResolvedTarget, load_config
 
 
 class TestFermiCatalogModels(unittest.TestCase):
@@ -165,10 +165,23 @@ class TestFermiCatalogModels(unittest.TestCase):
             evfile=Path("/tmp/ev.fits"),
             scfile=Path("/tmp/sc.fits"),
             ltcube=None,
-            ra_deg=334.8363,
-            dec_deg=32.4651,
-            tmin_met=240000000.0,
-            tmax_met=250000000.0,
+            selection=PreparedSelection(
+                ra_deg=334.8363,
+                dec_deg=32.4651,
+                tmin_met=240000000.0,
+                tmax_met=250000000.0,
+                tmin_utc="2008-08-09T18:39:59Z",
+                tmax_utc="2008-12-03T12:26:39Z",
+                emin_mev=100.0,
+                emax_mev=1000000.0,
+                zmax_deg=90.0,
+                evclass=128,
+                evtype=3,
+                gtmktime_filter="(DATA_QUAL>0)&&(LAT_CONFIG==1)",
+                roicut=False,
+                roi_width_deg=10.0,
+                extract_radius_deg=5.0,
+            ),
             extract_manifest_path=Path("/tmp/manifest.json"),
         )
         near_prep = prepared.nearby_catalog_sources(radius_deg=5.0, catalog=self.cat_fl16y)

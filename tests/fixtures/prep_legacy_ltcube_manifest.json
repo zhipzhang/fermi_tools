@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "name": "prep:ltcube",
+  "status": "completed",
+  "created_at": "2026-12-12T12:32:00+00:00",
+  "updated_at": "2026-12-12T12:32:01+00:00",
+  "workspace": "/disk/gamma/cta/work/zhipz/outputs",
+  "metadata": {
+    "stage": "prep.ltcube",
+    "mode": "reuse",
+    "package_version": "0.1.0.dev0"
+  },
+  "steps": {
+    "reuse_ltcube": {
+      "step_id": "reuse_ltcube",
+      "kind": "custom",
+      "status": "completed",
+      "version": "1",
+      "params": {
+        "reuse_file": "/disk/gamma/cta/work/zhipz/DarkMatter_Dec_2026/outputs/init/ltcube/ltcube_full.fits",
+        "verify_reuse_header": false,
+        "tstart_met": 239557417.0,
+        "tend_met": 818041852.0,
+        "zmax_deg": 90.0,
+        "gtmktime_filter": "(DATA_QUAL>0)&&(LAT_CONFIG==1)",
+        "roicut": false
+      },
+      "inputs": {
+        "reuse_file": {
+          "path": "/disk/gamma/cta/work/zhipz/DarkMatter_Dec_2026/outputs/init/ltcube/ltcube_full.fits",
+          "check": "size_mtime",
+          "size_bytes": 20,
+          "mtime_ns": 1700000000000000000
+        }
+      },
+      "outputs": {},
+      "result": {
+        "header_verified": false
+      }
+    }
+  },
+  "products": {
+    "full_ltcube": "/disk/gamma/cta/work/zhipz/DarkMatter_Dec_2026/outputs/init/ltcube/ltcube_full.fits",
+    "time_bins": {},
+    "spacecraft": "/disk/gamma/cta/store/fermi_lat/data/spacecraft/lat_spacecraft_merged.fits"
+  },
+  "summary": {
+    "mode": "reuse",
+    "reuse_file": "/disk/gamma/cta/work/zhipz/DarkMatter_Dec_2026/outputs/init/ltcube/ltcube_full.fits",
+    "n_time_bins": 0,
+    "tstart_met": 239557417.0,
+    "tend_met": 818041852.0,
+    "zmax_deg": 90.0,
+    "gtmktime_filter": "(DATA_QUAL>0)&&(LAT_CONFIG==1)",
+    "roicut": false
+  }
+}

@@ -13,6 +13,7 @@ from ..gt import gtmktime, gtselect
 from ..parallel import run_parallel
 from ..time import met_to_utc
 from .config import PrepConfig, ResolvedTarget
+from .contracts import write_target_contract
 from .stage import prep_dir_for, stage_inputs
 
 
@@ -164,7 +165,7 @@ def extract_target(
         if keep_sel:
             products["evfile_gtselect"] = ev_sel
 
-        return tracker.finish(
+        manifest = tracker.finish(
             products=products,
             summary={
                 "target_id": target.id,
@@ -182,6 +183,31 @@ def extract_target(
                 ),
             },
         )
+        if not dry_run:
+            write_target_contract(
+                output_dir=output_dir,
+                target_id=target.id,
+                evfile=ev_gti,
+                spacecraft=spacecraft,
+                coord_source=target.coord_source,
+                ra_deg=target.ra_deg,
+                dec_deg=target.dec_deg,
+                tmin_met=tstart,
+                tmax_met=tend,
+                emin_mev=target.emin_mev,
+                emax_mev=target.emax_mev,
+                zmax_deg=sel.zmax_deg,
+                evclass=target.evclass,
+                evtype=target.evtype,
+                gtmktime_filter=sel.gtmktime_filter,
+                roicut=sel.roicut,
+                roi_width_deg=target.roi_width_deg,
+                extract_radius_deg=target.extract_radius_deg,
+                n_events=res.get("n_events"),
+                catalog_source=target.catalog_source,
+                meta=target.meta,
+            )
+        return manifest
 
 
 def run_extract(

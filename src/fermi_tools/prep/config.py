@@ -15,7 +15,7 @@ from ..time import parse_time_spec
 
 _FILESYSTEM_SAFE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 
-_TOP_LEVEL_KEYS = frozenset({"data", "selection", "ltcube", "runtime", "targets"})
+_TOP_LEVEL_KEYS = frozenset({"schema_version", "data", "selection", "ltcube", "runtime", "targets"})
 _DATA_KEYS = frozenset(
     {
         "weekly_dir",
@@ -638,6 +638,10 @@ def load_config(path: str | Path) -> PrepConfig:
 
     raw = tomllib.loads(config_path.read_text(encoding="utf-8"))
     _check_unknown_keys(raw, _TOP_LEVEL_KEYS, "configuration root")
+    if "schema_version" in raw:
+        sv = _require_int(raw["schema_version"], "schema_version")
+        if sv != 1:
+            raise ValueError(f"Unsupported prep.toml schema_version={sv!r} (supported: 1).")
 
     data_raw = _section(raw, "data", required=True)
     _check_unknown_keys(data_raw, _DATA_KEYS, "[data]")

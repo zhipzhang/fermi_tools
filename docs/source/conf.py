@@ -34,6 +34,21 @@ autodoc_member_order = "bysource"
 autodoc_typehints = "description"
 autodoc_mock_imports = ["fermitools", "gammapy", "fermipy", "astropy", "matplotlib"]
 
-html_theme = "furo" if importlib.util.find_spec("furo") else "alabaster"
+html_theme = (
+    "pydata_sphinx_theme"
+    if importlib.util.find_spec("pydata_sphinx_theme")
+    else "alabaster"
+)
 html_title = f"{project} {release}"
+html_theme_options = (
+    {
+        "show_nav_level": 2,
+        "navigation_depth": 3,
+        "show_toc_level": 2,
+        "navbar_align": "left",
+        "secondary_sidebar_items": ["page-toc", "sourcelink"],
+    }
+    if html_theme == "pydata_sphinx_theme"
+    else {}
+)
 html_static_path: list[str] = []

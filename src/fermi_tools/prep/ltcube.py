@@ -17,6 +17,7 @@ from ..gt import gtltcube, gtltsum, gtselect
 from ..parallel import run_parallel
 from ..time import SECONDS_PER_DAY, met_to_utc
 from .config import PrepConfig
+from .contracts import write_ltcube_contract
 from .extract import extract_manifest_path_for
 from .stage import prep_dir_for, stage_inputs
 
@@ -622,7 +623,7 @@ def run_ltcube(
                 if step.should_run:
                     step.set_result(header_info)
 
-            return tracker.finish(
+            manifest = tracker.finish(
                 products={"full_ltcube": reuse_path, "time_bins": {}, "spacecraft": spacecraft},
                 summary={
                     "mode": "reuse",
@@ -637,6 +638,21 @@ def run_ltcube(
                 },
                 prune_unseen_steps=True,
             )
+            if not dry_run:
+                write_ltcube_contract(
+                    output_dir=output_dir,
+                    mode="reuse",
+                    spacecraft=spacecraft,
+                    tmin_met=tstart,
+                    tmax_met=tend,
+                    zmax_deg=sel.zmax_deg,
+                    gtmktime_filter=sel.gtmktime_filter,
+                    roicut=sel.roicut,
+                    full_ltcube=reuse_path,
+                    time_bins={},
+                    grid=None,
+                )
+            return manifest
 
     # Mode 2 & 3: Build ltcube from global GTI event file
     gti_id, gti_evfile = resolve_gti_evfile(config, staged, gti_target_id=gti_target_id)
@@ -694,7 +710,7 @@ def run_ltcube(
                     )
                     step.set_result({"tstart_met": tstart, "tend_met": tend})
 
-            return tracker.finish(
+            manifest = tracker.finish(
                 products={"full_ltcube": full_ltcube, "time_bins": {}, "spacecraft": spacecraft},
                 summary={
                     "mode": "single",
@@ -708,6 +724,25 @@ def run_ltcube(
                 },
                 prune_unseen_steps=True,
             )
+            if not dry_run:
+                write_ltcube_contract(
+                    output_dir=output_dir,
+                    mode="single",
+                    spacecraft=spacecraft,
+                    tmin_met=tstart,
+                    tmax_met=tend,
+                    zmax_deg=sel.zmax_deg,
+                    gtmktime_filter=sel.gtmktime_filter,
+                    roicut=False,
+                    full_ltcube=full_ltcube,
+                    time_bins={},
+                    grid={
+                        "dcostheta": lt_cfg.dcostheta,
+                        "sky_binsz_deg": lt_cfg.sky_binsz_deg,
+                        "phibins": lt_cfg.phibins,
+                    },
+                )
+            return manifest
 
     # Mode 3: Split by time bins (+ optional gtltsum merge)
     time_bins = plan_time_bins(
@@ -747,11 +782,14 @@ def run_ltcube(
             dry_run=dry_run,
         )
         products: dict[str, Any] = {"time_bins": bin_paths, "spacecraft": spacecraft}
+        full_ltcube_out: Path | None = None
         if lt_cfg.merge_time_bins:
-            full_ltcube = _merge_ltcube_time_bins(tracker, config, time_bins, bin_paths, ltcube_dir)
-            products["full_ltcube"] = full_ltcube
+            full_ltcube_out = _merge_ltcube_time_bins(
+                tracker, config, time_bins, bin_paths, ltcube_dir
+            )
+            products["full_ltcube"] = full_ltcube_out
 
-        return tracker.finish(
+        manifest = tracker.finish(
             products=products,
             summary={
                 "mode": "time_bins",
@@ -766,3 +804,22 @@ def run_ltcube(
             },
             prune_unseen_steps=True,
         )
+        if not dry_run:
+            write_ltcube_contract(
+                output_dir=output_dir,
+                mode="time_bins",
+                spacecraft=spacecraft,
+                tmin_met=tstart,
+                tmax_met=tend,
+                zmax_deg=sel.zmax_deg,
+                gtmktime_filter=sel.gtmktime_filter,
+                roicut=False,
+                full_ltcube=full_ltcube_out,
+                time_bins=bin_paths,
+                grid={
+                    "dcostheta": lt_cfg.dcostheta,
+                    "sky_binsz_deg": lt_cfg.sky_binsz_deg,
+                    "phibins": lt_cfg.phibins,
+                },
+            )
+        return manifest

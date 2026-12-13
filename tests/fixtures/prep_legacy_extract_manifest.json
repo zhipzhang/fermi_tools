@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "name": "prep:extract:DA495",
+  "status": "completed",
+  "created_at": "2026-12-12T12:31:00+00:00",
+  "updated_at": "2026-12-12T12:31:10+00:00",
+  "workspace": "/disk/gamma/cta/work/zhipz/outputs",
+  "metadata": {
+    "stage": "prep.extract",
+    "target_id": "DA495",
+    "coord_source": "equatorial",
+    "package_version": "0.1.0.dev0"
+  },
+  "steps": {
+    "extract": {
+      "step_id": "extract",
+      "kind": "custom",
+      "status": "completed",
+      "version": "1",
+      "params": {
+        "ra_deg": 298.0708,
+        "dec_deg": 29.4314,
+        "roi_width_deg": 15.0,
+        "extract_radius_deg": 12.606601717798213,
+        "emin_mev": 100.0,
+        "emax_mev": 1000000.0,
+        "tstart_met": 239557417.0,
+        "tend_met": 818041852.0,
+        "zmax_deg": 90.0,
+        "evclass": 128,
+        "evtype": 3,
+        "gtmktime_filter": "(DATA_QUAL>0)&&(LAT_CONFIG==1)",
+        "roicut": false,
+        "keep_gtselect_files": false,
+        "weekly_fingerprint": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "inputs": {
+        "spacecraft": {
+          "path": "/disk/gamma/cta/store/fermi_lat/data/spacecraft/lat_spacecraft_merged.fits",
+          "check": "size_mtime",
+          "size_bytes": 28,
+          "mtime_ns": 1700000000000000000
+        }
+      },
+      "outputs": {
+        "evfile": {
+          "path": "DA495_ev_gti.fits",
+          "check": "size_mtime",
+          "size_bytes": 24,
+          "mtime_ns": 1700000000000000000
+        }
+      },
+      "result": {
+        "n_events": 11796823
+      }
+    }
+  },
+  "products": {
+    "evfile": "DA495_ev_gti.fits",
+    "spacecraft": "/disk/gamma/cta/store/fermi_lat/data/spacecraft/lat_spacecraft_merged.fits"
+  },
+  "summary": {
+    "target_id": "DA495",
+    "ra_deg": 298.0708,
+    "dec_deg": 29.4314,
+    "coord_source": "equatorial",
+    "n_events": 11796823,
+    "tstart_met": 239557417.0,
+    "tend_met": 818041852.0,
+    "roicut": false
+  }
+}
