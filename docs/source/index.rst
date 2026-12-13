@@ -9,8 +9,10 @@ fermi-tools Documentation
 
    getting_started
    prep
-   public_api
+   fermipy
    catalog
+   parameters
+   public_api
 
 .. toctree::
    :maxdepth: 2

@@ -32,7 +32,15 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 autosummary_generate = False
 autodoc_member_order = "bysource"
 autodoc_typehints = "description"
-autodoc_mock_imports = ["fermitools", "gammapy", "fermipy", "astropy", "matplotlib"]
+autodoc_mock_imports = [
+    "fermitools",
+    "gammapy",
+    "fermipy",
+    "astropy",
+    "matplotlib",
+    "yaml",
+    "tomlkit",
+]
 
 html_theme = (
     "pydata_sphinx_theme"

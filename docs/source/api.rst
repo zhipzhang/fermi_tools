@@ -34,8 +34,17 @@ Stage 1: Data Preparation (``fermi_tools.prep``)
 .. automodule:: fermi_tools.prep.loader
    :members:
 
-Stage 2: Catalog & Plotting (``fermi_tools.catalog``)
------------------------------------------------------
+Stage 2: FermiPy Configuration (``fermi_tools.fermipy``)
+--------------------------------------------------------
+
+.. automodule:: fermi_tools.fermipy.schema
+   :members:
+
+.. automodule:: fermi_tools.fermipy.config
+   :members:
+
+Catalog & Plotting (``fermi_tools.catalog``)
+--------------------------------------------
 
 .. automodule:: fermi_tools.catalog.lookup
    :members:

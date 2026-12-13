@@ -270,3 +270,15 @@ Recommended Downstream Integration Pattern
    ltcube = target.ltcube
    sel = target.selection
    assert sel.emin_mev <= 300.0 <= sel.emax_mev
+
+Stage 2 Public API (``fermi_tools.fermipy``)
+--------------------------------------------
+
+Downstream pipelines generating or validating FermiPy analyses should import only the following public interface from :mod:`fermi_tools.fermipy`:
+
+- **Entry points**: :func:`fermi_tools.fermipy.load_fermipy_config`, :class:`fermi_tools.fermipy.FermipyConfig`, :class:`fermi_tools.fermipy.PhaseWindow`
+- **Immutable builders**: ``with_section``, ``bind_prepared_target``, ``split_psf``, ``split_front_back``, ``with_phase_cut``
+- **Export & execution**: ``validate``, ``resolved_components``, ``describe``, ``to_fermipy_dict``, ``to_yaml``, ``to_toml``, ``to_trackyou_params``, ``stage_input_links``, ``create_analysis``
+- **CLI**: ``fermi-tools fermipy check``, ``fermi-tools fermipy render``, ``fermi-tools fermipy describe``
+
+All syntax sugar (``[prep]``, ``[psf]``, ``[phase]``, ``[fermi_tools]``) is compiled strictly at load/render time; on-disk ``config.yaml`` outputs are always 100% standard native FermiPy YAML files.

@@ -1,0 +1,42 @@
+# Multi-component Pass 8 PSF joint-likelihood template for `fermi-tools fermipy`.
+# Validate: fermi-tools fermipy check configs/fermipy_psf.example.toml
+# Render:   fermi-tools fermipy render configs/fermipy_psf.example.toml
+
+schema_version = 1
+
+[prep]
+output_dir = "../data/outputs"
+target = "DA495"
+data_dirs = ["../data"]
+
+[fermi_tools]
+link_inputs = true           # Creates <outdir>/inputs/* symlinks to raw/prep files on render
+resolve_catalogs = false     # Set true to expand "4FGL-DR4"/"FL16Y" to local FITS paths
+
+[fileio]
+outdir = "./out/da495_psf_joint"
+
+[binning]
+roiwidth = 10.0
+binsz = 0.1
+binsperdec = 8
+
+[selection]
+emin = 100.0                 # Inherited by PSF types unless overridden below
+
+[gtlike]
+irfs = "P8R3_SOURCE_V3"
+edisp = true
+edisp_bins = -1
+edisp_disable = ["isodiff"]
+
+[model]
+src_roiwidth = 15.0
+galdiff = "gll_iem_v07.fits"
+catalogs = ["4FGL-DR4"]
+
+[psf]
+types = ["PSF0", "PSF1", "PSF2", "PSF3"]
+isodiff_dir = "auto"
+emin = { PSF0 = 1000.0, PSF1 = 300.0, PSF2 = 100.0, PSF3 = 100.0 }
+zmax = { PSF0 = 85.0, PSF1 = 90.0, PSF2 = 90.0, PSF3 = 90.0 }

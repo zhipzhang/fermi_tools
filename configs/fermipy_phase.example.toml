@@ -1,0 +1,46 @@
+# Pulsar off-pulse + Pass 8 PSF joint-likelihood template for `fermi-tools fermipy`.
+# Validate: fermi-tools fermipy check configs/fermipy_phase.example.toml
+# Render:   fermi-tools fermipy render configs/fermipy_phase.example.toml
+
+schema_version = 1
+
+[prep]
+output_dir = "../data/outputs"
+target = "DA495"
+data_dirs = ["../data"]
+
+[fermi_tools]
+link_inputs = true
+
+[fileio]
+outdir = "./out/da495_offpulse"
+
+[binning]
+roiwidth = 10.0
+binsz = 0.1
+binsperdec = 8
+
+[selection]
+emin = 300.0
+
+[gtlike]
+irfs = "P8R3_SOURCE_V3"
+edisp = true
+edisp_bins = -1
+edisp_disable = ["isodiff"]
+
+[model]
+src_roiwidth = 15.0
+galdiff = "gll_iem_v07.fits"
+catalogs = ["4FGL-DR4"]
+
+[psf]
+types = ["PSF1", "PSF2", "PSF3"]
+isodiff_dir = "auto"
+
+[phase]
+# Cross-zero off-pulse window [0.85, 0.15] automatically splits into [0.85, 1.0] & [0.0, 0.15]
+windows = [[0.85, 0.15]]
+labels = ["off"]
+auto_expscale = true                  # Steady background & sources get expscale = 0.15 per piece
+zero_sources = ["4FGL J1954.2+2836"]  # Pulsar exposure set to 0.0 (clamped to 1e-8 by FermiPy)

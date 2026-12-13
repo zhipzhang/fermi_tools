@@ -10,6 +10,7 @@ from trackyou import TrackyouError
 
 from . import __version__
 from .catalog.cli import register_catalog_subcommands
+from .fermipy.cli import register_fermipy_subcommands
 from .prep.cli import register_prep_subcommands
 
 
@@ -38,6 +39,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Query 4FGL-DR4 / FL16Y sources, spectral fits, curvature, and SED points.",
     )
     register_catalog_subcommands(catalog_parser)
+
+    fermipy_parser = subparsers.add_parser(
+        "fermipy",
+        help="Validate and compile TOML FermiPy configs (with [prep]/[psf]/[phase] sugar).",
+    )
+    register_fermipy_subcommands(fermipy_parser)
     return parser
 
 
