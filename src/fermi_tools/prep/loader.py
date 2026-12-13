@@ -31,6 +31,28 @@ class PreparedTarget:
     n_events: int | None = None
     ltcube_manifest_path: Path | None = None
 
+    def nearby_catalog_sources(
+        self,
+        radius_deg: float = 10.0,
+        *,
+        catalog: str | Path | Any = "4FGL-DR4",
+        min_signif: float | None = None,
+        only_extended: bool = False,
+        max_sources: int | None = None,
+    ) -> list[Any]:
+        """Query nearby ``4FGL-DR4`` / ``FL16Y`` sources within ``radius_deg`` of this target."""
+        from ..catalog import query_nearby_sources
+
+        return query_nearby_sources(
+            self.ra_deg,
+            self.dec_deg,
+            radius_deg,
+            catalog=catalog,
+            min_signif=min_signif,
+            only_extended=only_extended,
+            max_sources=max_sources,
+        )
+
 
 def _is_finite_number(value: Any) -> bool:
     return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)

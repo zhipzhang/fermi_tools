@@ -411,6 +411,29 @@ class ResolvedTarget:
     notes: str = ""
     meta: dict[str, Any] = field(default_factory=dict)
 
+    def nearby_catalog_sources(
+        self,
+        radius_deg: float | None = None,
+        *,
+        catalog: str | Path | Any = "4FGL-DR4",
+        min_signif: float | None = None,
+        only_extended: bool = False,
+        max_sources: int | None = None,
+    ) -> list[Any]:
+        """Query nearby ``4FGL-DR4`` / ``FL16Y`` sources within ``radius_deg`` of this target."""
+        from ..catalog import query_nearby_sources
+
+        rad = self.extract_radius_deg if radius_deg is None else radius_deg
+        return query_nearby_sources(
+            self.ra_deg,
+            self.dec_deg,
+            rad,
+            catalog=catalog,
+            min_signif=min_signif,
+            only_extended=only_extended,
+            max_sources=max_sources,
+        )
+
 
 @dataclass(frozen=True)
 class PrepConfig:

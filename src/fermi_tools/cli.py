@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from trackyou import TrackyouError
 
 from . import __version__
+from .catalog.cli import register_catalog_subcommands
 from .prep.cli import register_prep_subcommands
 
 
@@ -31,6 +32,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Prepare Fermi-LAT data: stage weekly FT1/FT2, gtselect+gtmktime, and ltcube.",
     )
     register_prep_subcommands(prep_parser)
+
+    catalog_parser = subparsers.add_parser(
+        "catalog",
+        help="Query 4FGL-DR4 / FL16Y sources, spectral fits, curvature, and SED points.",
+    )
+    register_catalog_subcommands(catalog_parser)
     return parser
 
 
@@ -43,7 +50,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     try:
         return int(args.handler(args))
-    except (FileNotFoundError, ValueError, RuntimeError, TrackyouError) as exc:
+    except (FileNotFoundError, KeyError, ValueError, RuntimeError, TrackyouError) as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
 

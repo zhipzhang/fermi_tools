@@ -12,6 +12,10 @@ license = { text = "MIT" }
 dependencies = []
 
 [project.optional-dependencies]
+docs = [
+    "sphinx>=7.0",
+    "furo",
+]
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",

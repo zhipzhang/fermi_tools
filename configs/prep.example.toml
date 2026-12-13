@@ -10,7 +10,7 @@ spacecraft_file = "/path/to/fermi_data/lat_spacecraft_merged.fits"
 copy_spacecraft = false
 # Output root directory (writes under <output_dir>/prep/)
 output_dir = "./outputs"
-# Default catalog for targets defined via `catalog_source` ("4FGL-DR4", "FL16Y", "3FGL", or .fit path)
+# Default catalog for targets defined via `catalog_source` ("4FGL-DR4", "FL16Y", or .fit path)
 default_catalog = "4FGL-DR4"
 
 [selection]

@@ -39,3 +39,32 @@ result = run_prep(cfg)
 target = load_prepared_target("./outputs", "4FGL_J2219.4+3229")
 # target.evfile, target.scfile, target.ltcube, target.ltcube_time_bins, target.tmin_met, target.tmax_met
 ```
+
+## Stage 2: Catalog Source Query (`fermi-tools catalog`)
+
+`fermi_tools.catalog` wraps `4FGL-DR4` and `FL16Y` on top of Gammapy's `SpectralModel` / `SpatialModel` / `SkyModel` / `FluxPoints`, exposing all three catalog spectral fits (`power_law`, `log_parabola`, `plec`), curvature statistics (`sig_curv`, `ts_curv`, `epeak_mev`), per-band `ts_band`, and local extended-source template resolution.
+
+### Python API
+
+```python
+from fermi_tools.catalog import FermiCatalog
+
+cat = FermiCatalog.load("4FGL-DR4")  # or "FL16Y"
+src = cat.get_source("4FGL J2219.4+3229")
+src.spectral.log_parabola.sig_curv   # LP curvature significance
+src.spectral.plec.model              # Gammapy SuperExpCutoffPowerLaw4FGLDR3SpectralModel
+src.flux_points                      # 8-band Gammapy FluxPoints
+sky = src.build_sky_model("plec")    # Gammapy SkyModel with chosen spectral fit
+
+# Directly from a ResolvedTarget or PreparedTarget:
+nearby = target.nearby_catalog_sources(radius_deg=10.0, catalog=cat, min_signif=5.0)
+```
+
+### CLI Usage
+
+```bash
+fermi-tools catalog info "4FGL J2219.4+3229" --catalog 4FGL-DR4
+fermi-tools catalog nearby --ra 334.8363 --dec 32.4651 --radius 10.0 --catalog FL16Y
+fermi-tools catalog nearby -c configs/prep.example.toml --radius 10.0 --show-sed
+fermi-tools catalog plot --ra 298.04 --dec 29.43 --radius 3.0 --catalog 4FGL-DR4 --out-dir ./plots
+```
