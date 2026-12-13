@@ -15,7 +15,7 @@ from ..time import parse_time_spec
 
 _FILESYSTEM_SAFE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 
-_TOP_LEVEL_KEYS = frozenset({"data", "selection", "ltcube", "runtime", "targets"})
+_TOP_LEVEL_KEYS = frozenset({"schema_version", "data", "selection", "ltcube", "runtime", "targets"})
 _DATA_KEYS = frozenset(
     {
         "weekly_dir",
@@ -411,6 +411,29 @@ class ResolvedTarget:
     notes: str = ""
     meta: dict[str, Any] = field(default_factory=dict)
 
+    def nearby_catalog_sources(
+        self,
+        radius_deg: float | None = None,
+        *,
+        catalog: str | Path | Any = "4FGL-DR4",
+        min_signif: float | None = None,
+        only_extended: bool = False,
+        max_sources: int | None = None,
+    ) -> list[Any]:
+        """Query nearby ``4FGL-DR4`` / ``FL16Y`` sources within ``radius_deg`` of this target."""
+        from ..catalog import query_nearby_sources
+
+        rad = self.extract_radius_deg if radius_deg is None else radius_deg
+        return query_nearby_sources(
+            self.ra_deg,
+            self.dec_deg,
+            rad,
+            catalog=catalog,
+            min_signif=min_signif,
+            only_extended=only_extended,
+            max_sources=max_sources,
+        )
+
 
 @dataclass(frozen=True)
 class PrepConfig:
@@ -615,6 +638,10 @@ def load_config(path: str | Path) -> PrepConfig:
 
     raw = tomllib.loads(config_path.read_text(encoding="utf-8"))
     _check_unknown_keys(raw, _TOP_LEVEL_KEYS, "configuration root")
+    if "schema_version" in raw:
+        sv = _require_int(raw["schema_version"], "schema_version")
+        if sv != 1:
+            raise ValueError(f"Unsupported prep.toml schema_version={sv!r} (supported: 1).")
 
     data_raw = _section(raw, "data", required=True)
     _check_unknown_keys(data_raw, _DATA_KEYS, "[data]")
